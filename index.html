@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aakash Jayaraj — Aerospace Engineer</title>
+<meta name="description" content="Aakash Jayaraj — Aerospace Engineer specialising in CFD, propulsion research, and autonomous systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FA;
+    --panel:#FFFFFF;
+    --ink:#10151C;
+    --ink-soft:#4A5568;
+    --ink-faint:#8A97A6;
+    --grid:#D9E1E8;
+    --flow-blue:#1B4B91;
+    --flow-teal:#0E8F8F;
+    --flow-heat:#E4572E;
+    --radius:2px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--flow-heat); outline-offset:3px;}
+
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  .sheet{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+    position:relative;
+  }
+
+  /* Corner callouts — engineering drawing sheet convention */
+  .callout{
+    position:fixed;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--ink-faint);
+    z-index:50;
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+  .callout.tl{top:18px; left:24px;}
+  .callout.tr{top:18px; right:24px; text-align:right;}
+  .callout.bl{bottom:18px; left:24px;}
+  .callout.br{bottom:18px; right:24px; text-align:right;}
+  @media (max-width:720px){ .callout{display:none;} }
+
+  header.hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--grid);
+  }
+
+  #flowfield{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0.55;
+  }
+
+  .hero-content{
+    position:relative;
+    z-index:2;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--flow-blue);
+    margin:0 0 18px 0;
+  }
+  .eyebrow::before{content:"// ";}
+
+  h1.name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(2.6rem, 7vw, 5.2rem);
+    line-height:1.0;
+    margin:0 0 20px 0;
+    letter-spacing:-0.01em;
+  }
+
+  .role-line{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(1.1rem, 2.4vw, 1.5rem);
+    font-weight:500;
+    color:var(--ink-soft);
+    max-width:640px;
+    margin:0 0 34px 0;
+  }
+  .role-line b{color:var(--ink); font-weight:600;}
+
+  .hero-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:9px 16px;
+    border:1px solid var(--ink);
+    border-radius:var(--radius);
+    background:var(--panel);
+    text-decoration:none;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .pill:hover{background:var(--ink); color:var(--bg);}
+  .pill.accent{border-color:var(--flow-heat); color:var(--flow-heat);}
+  .pill.accent:hover{background:var(--flow-heat); color:#fff;}
+
+  .scroll-cue{
+    position:absolute;
+    bottom:32px;
+    left:32px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    letter-spacing:0.08em;
+    z-index:2;
+  }
+
+  section{
+    padding:96px 0;
+    border-bottom:1px solid var(--grid);
+  }
+  section:last-of-type{border-bottom:none;}
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:56px;
+  }
+  .section-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--flow-teal);
+    letter-spacing:0.1em;
+    white-space:nowrap;
+  }
+  h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(1.6rem, 3.2vw, 2.3rem);
+    font-weight:600;
+    margin:0;
+  }
+
+  /* About */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr 1.6fr;
+    gap:56px;
+  }
+  @media (max-width:820px){ .about-grid{grid-template-columns:1fr;} }
+
+  .about-stat{
+    border-top:1px solid var(--grid);
+    padding-top:10px;
+    margin-bottom:22px;
+  }
+  .about-stat .num{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--flow-blue);
+  }
+  .about-stat .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  .about-body p{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:60ch;
+  }
+  .about-body p b{color:var(--ink);}
+
+  /* Timeline (Experience) */
+  .timeline{
+    position:relative;
+  }
+  .tl-item{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:28px;
+    padding:28px 0;
+    border-top:1px solid var(--grid);
+  }
+  .tl-item:last-child{border-bottom:1px solid var(--grid);}
+  @media (max-width:680px){ .tl-item{grid-template-columns:1fr;} }
+
+  .tl-date{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-faint);
+    padding-top:4px;
+  }
+  .tl-role{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:1.15rem;
+    margin:0 0 3px 0;
+  }
+  .tl-org{
+    font-size:0.95rem;
+    color:var(--flow-blue);
+    margin:0 0 14px 0;
+  }
+  .tl-item ul{
+    margin:0;
+    padding-left:18px;
+    color:var(--ink-soft);
+  }
+  .tl-item li{margin-bottom:7px;}
+  .tl-note{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    border:1px solid var(--grid);
+    padding:2px 8px;
+    border-radius:var(--radius);
+    margin-top:10px;
+  }
+
+  /* Projects */
+  .project-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1px;
+    background:var(--grid);
+    border:1px solid var(--grid);
+  }
+  @media (max-width:780px){ .project-grid{grid-template-columns:1fr;} }
+
+  .project{
+    background:var(--panel);
+    padding:34px;
+    display:flex;
+    flex-direction:column;
+  }
+  .project-index{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--flow-heat);
+    margin-bottom:14px;
+  }
+  .project h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.25rem;
+    margin:0 0 10px 0;
+  }
+  .project p{
+    color:var(--ink-soft);
+    font-size:0.96rem;
+    flex-grow:1;
+  }
+  .tag-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:16px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:3px 8px;
+    background:var(--bg);
+    border:1px solid var(--grid);
+    color:var(--ink-soft);
+  }
+  .project-link{
+    margin-top:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--flow-blue);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+  }
+  .project-link:hover{border-bottom-color:var(--flow-blue);}
+
+  /* Skills */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:36px;
+  }
+  @media (max-width:780px){ .skills-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .skills-grid{grid-template-columns:1fr;} }
+
+  .skill-cat h4{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    color:var(--flow-teal);
+    margin:0 0 12px 0;
+    text-transform:uppercase;
+  }
+  .skill-cat ul{list-style:none; margin:0; padding:0;}
+  .skill-cat li{
+    font-size:0.94rem;
+    color:var(--ink-soft);
+    padding:6px 0;
+    border-top:1px solid var(--grid);
+  }
+  .skill-cat li:first-child{border-top:none;}
+
+  /* Education */
+  .edu-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+  }
+  @media (max-width:780px){ .edu-row{grid-template-columns:1fr;} }
+  .edu-card{
+    border:1px solid var(--grid);
+    padding:28px;
+    background:var(--panel);
+  }
+  .edu-card .deg{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:1.1rem;
+    margin:0 0 4px 0;
+  }
+  .edu-card .inst{color:var(--flow-blue); font-size:0.95rem; margin:0 0 14px 0;}
+  .edu-card .meta{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-faint); margin-bottom:14px;}
+  .edu-card p{color:var(--ink-soft); font-size:0.92rem; margin:6px 0;}
+
+  .achv-list{list-style:none; margin:28px 0 0 0; padding:0;}
+  .achv-list li{
+    display:flex;
+    gap:14px;
+    padding:14px 0;
+    border-top:1px solid var(--grid);
+    font-size:0.94rem;
+    color:var(--ink-soft);
+  }
+  .achv-list li:last-child{border-bottom:1px solid var(--grid);}
+  .achv-list .mk{color:var(--flow-heat); font-family:'IBM Plex Mono', monospace;}
+
+  /* Title block footer — nods to CAD drawing convention */
+  footer{
+    padding:64px 0 0 0;
+  }
+  .titleblock{
+    border:1px solid var(--ink);
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr 1fr;
+  }
+  @media (max-width:720px){ .titleblock{grid-template-columns:1fr 1fr;} }
+  .tb-cell{
+    padding:18px 20px;
+    border-right:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+  }
+  .tb-cell:last-child{border-right:none;}
+  .tb-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .tb-value{font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:0.98rem;}
+  .tb-value a{text-decoration:none; border-bottom:1px solid var(--grid);}
+  .tb-value a:hover{border-bottom-color:var(--ink);}
+
+  .foot-bottom{
+    display:flex;
+    justify-content:space-between;
+    padding:22px 0 48px 0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    #flowfield path{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="callout tl">AAKASH_JAYARAJ.PORTFOLIO</div>
+<div class="callout tr">SHEET&nbsp;01/01<br>REV.&nbsp;2026.07</div>
+<div class="callout bl">SCALE&nbsp;—&nbsp;NOT&nbsp;TO&nbsp;SCALE</div>
+<div class="callout br">STATUS: OPEN TO OPPORTUNITIES</div>
+
+<header class="hero">
+  <svg id="flowfield" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1B4B91"/>
+        <stop offset="55%" stop-color="#0E8F8F"/>
+        <stop offset="100%" stop-color="#E4572E"/>
+      </linearGradient>
+    </defs>
+    <g id="streamlines" stroke="url(#flowGrad)" fill="none" stroke-width="1.4"></g>
+    <ellipse cx="600" cy="400" rx="46" ry="120" fill="none" stroke="#10151C" stroke-width="1.2" opacity="0.35" transform="rotate(8 600 400)"/>
+  </svg>
+
+  <div class="sheet hero-content">
+    <p class="eyebrow">Aerospace Engineer — Bedfordshire, UK</p>
+    <h1 class="name">Aakash<br>Jayaraj</h1>
+    <p class="role-line">Working across <b>CFD &amp; propulsion research</b>, <b>autonomous systems</b>, and <b>embedded engineering</b> — from hydrogen injection simulation to GPS-denied UAV navigation.</p>
+    <div class="hero-links">
+      <a class="pill accent" href="mailto:aakashj8111@gmail.com">Email me</a>
+      <a class="pill" href="https://www.linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="pill" href="https://github.com/aakashjayaraj" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <div class="scroll-cue">SCROLL ↓</div>
+</header>
+
+<main class="sheet">
+
+  <section id="about">
+    <div class="section-head">
+      <span class="section-tag">§ 01</span>
+      <h2>About</h2>
+    </div>
+    <div class="about-grid">
+      <div>
+        <div class="about-stat">
+          <div class="num">9.46/10</div>
+          <div class="label">UNDERGRAD CGPA — FIRST RANK</div>
+        </div>
+        <div class="about-stat">
+          <div class="num">£15,565</div>
+          <div class="label">CRANFIELD PROPULSION SCHOLARSHIP</div>
+        </div>
+        <div class="about-stat">
+          <div class="num">2</div>
+          <div class="label">INDEPENDENT CFD &amp; NAV. SYSTEMS BUILT FROM SCRATCH</div>
+        </div>
+      </div>
+      <div class="about-body">
+        <p>I'm an aerospace and systems engineer working across <b>CFD simulation</b>, <b>autonomous systems engineering</b>, and <b>numerical solver development</b>. My MSc research at Cranfield University focused on cold-flow CFD analysis of hydrogen injection dynamics in a PCCI free-piston engine, conducted as part of the Horizon Europe MINIMAL Project.</p>
+        <p>Alongside simulation, I've spent time in the autonomous systems world — building SLAM navigation, sensor fusion, and embedded flight software for UAV platforms — and in experimental instrumentation, designing data acquisition systems for propulsion test rigs.</p>
+        <p>I'm currently applying to <b>PhD programmes in aerospace propulsion and CFD</b>, alongside industry roles spanning CFD engineering, autonomous systems, and embedded systems.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="section-head">
+      <span class="section-tag">§ 02</span>
+      <h2>Experience</h2>
+    </div>
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-date mono">NOV 2025 — JAN 2026</div>
+        <div>
+          <p class="tl-role">Data Assistant</p>
+          <p class="tl-org">Times Higher Education, London</p>
+          <ul>
+            <li>Validated and analysed large datasets using structured verification and consistency checks</li>
+            <li>Improved reliability of analytical outputs supporting data-driven decisions</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date mono">OCT 2024 — SEP 2025</div>
+        <div>
+          <p class="tl-role">Thesis Research Project</p>
+          <p class="tl-org">Cranfield University — Horizon Europe MINIMAL Project</p>
+          <ul>
+            <li>Ran parametric CFD simulations of hydrogen injection dynamics in a PCCI opposed free-piston engine using STAR-CCM+</li>
+            <li>Applied a three-stage V&amp;V process — mesh independence, physical plausibility, cross-validation against limiting cases</li>
+            <li>Managed parallel simulation campaigns on Cranfield's HPC cluster with Python-automated post-processing</li>
+          </ul>
+          <span class="tl-note">Cold-flow / pre-combustion analysis — industrially sponsored, subject to NDA</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date mono">OCT 2024 — SEP 2025</div>
+        <div>
+          <p class="tl-role">Electrical Engineer</p>
+          <p class="tl-org">CranSEDS, Cranfield University</p>
+          <ul>
+            <li>Designed and assembled a DAQ system for a hybrid rocket engine test rig</li>
+            <li>Integrated and calibrated pressure and temperature sensors with RF data transmission</li>
+            <li>Ran in parallel with MSc thesis research, balancing two active technical workstreams</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date mono">OCT 2023 — SEP 2024</div>
+        <div>
+          <p class="tl-role">Computer Vision &amp; Aerial Robotics Engineer</p>
+          <p class="tl-org">Tsalla Aerospace, Bangalore</p>
+          <ul>
+            <li>Developed ROS-based SLAM navigation and multi-sensor fusion (camera, IMU, LiDAR) in C++ and Python</li>
+            <li>Configured PX4 and ArduPilot autopilots for navigation and mission planning</li>
+            <li>Built embedded firmware on ESP32/RTOS, integrating sensors over I2C and testing wireless mesh communication</li>
+            <li>Independently built a PyMAVLink GPS-denied navigation solution, demonstrated to investors under deadline pressure</li>
+            <li>Led a two-person ground control station team</li>
+          </ul>
+          <span class="tl-note">Promoted from Systems Engineer Intern (below)</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-date mono">MAY 2023 — OCT 2023</div>
+        <div>
+          <p class="tl-role">Systems Engineer Intern</p>
+          <p class="tl-org">Tsalla Aerospace, Bangalore</p>
+          <ul>
+            <li>Performed systems integration and sensor setup for autonomous drone platforms</li>
+            <li>Supported hardware-software integration across embedded computing platforms</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="section-head">
+      <span class="section-tag">§ 03</span>
+      <h2>Projects</h2>
+    </div>
+    <div class="project-grid">
+
+      <div class="project">
+        <div class="project-index">P.01</div>
+        <h3>GPU-Accelerated CFD Solver</h3>
+        <p>A Navier-Stokes solver built from scratch in C++ for macOS — 2D/3D finite difference methods, multi-threaded CPU execution, and an Apple Metal GPU backend, with a Qt GUI for real-time flow visualisation.</p>
+        <div class="tag-row">
+          <span class="tag">C++</span><span class="tag">Metal</span><span class="tag">Qt</span><span class="tag">Navier-Stokes</span>
+        </div>
+        <a class="project-link" href="https://github.com/aakashjayaraj/Lid-Driven-Cavity-CFD-Solver-for-Mac" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+
+      <div class="project">
+        <div class="project-index">P.02</div>
+        <h3>PyMAVLink GPS-Denied Navigation</h3>
+        <p>An independently built navigation solution for GPS-denied UAV operation, developed at Tsalla Aerospace and demonstrated live to investors under real deadline pressure.</p>
+        <div class="tag-row">
+          <span class="tag">Python</span><span class="tag">PyMAVLink</span><span class="tag">Autonomy</span>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-index">P.03</div>
+        <h3>Hydrogen Injection CFD Study</h3>
+        <p>MSc thesis: parametric cold-flow CFD of hydrogen injection dynamics in a PCCI opposed free-piston engine, part of the Horizon Europe MINIMAL Project, with a structured three-stage verification and validation process.</p>
+        <div class="tag-row">
+          <span class="tag">STAR-CCM+</span><span class="tag">HPC</span><span class="tag">V&amp;V</span>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-index">P.04</div>
+        <h3>Gas-Gas Pintle Injector Design</h3>
+        <p>Undergraduate thesis: designed and CFD-analysed six pintle injector geometries under combustion-chamber conditions (GOX/CH₄, 4 MPa, ~3470 K), studying the effect of geometry on mixing efficiency.</p>
+        <div class="tag-row">
+          <span class="tag">ANSYS Fluent</span><span class="tag">Propulsion</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head">
+      <span class="section-tag">§ 04</span>
+      <h2>Skills</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cat">
+        <h4>CFD &amp; Simulation</h4>
+        <ul>
+          <li>STAR-CCM+</li>
+          <li>ANSYS Fluent</li>
+          <li>RANS turbulence modelling</li>
+          <li>Mesh independence &amp; V&amp;V</li>
+          <li>HPC job scheduling</li>
+        </ul>
+      </div>
+      <div class="skill-cat">
+        <h4>Autonomous Systems</h4>
+        <ul>
+          <li>ROS / SLAM</li>
+          <li>PX4 / ArduPilot (autopilot config.)</li>
+          <li>SITL / HITL testing</li>
+          <li>Sensor fusion</li>
+          <li>CAN protocol</li>
+        </ul>
+      </div>
+      <div class="skill-cat">
+        <h4>Embedded Systems</h4>
+        <ul>
+          <li>ESP32 / RTOS</li>
+          <li>I2C multi-sensor integration</li>
+          <li>Jetson Nano / Raspberry Pi / VOXL</li>
+          <li>DAQ design &amp; RF telemetry</li>
+        </ul>
+      </div>
+      <div class="skill-cat">
+        <h4>Programming</h4>
+        <ul>
+          <li>Python</li>
+          <li>C++</li>
+          <li>MATLAB (foundational Simulink)</li>
+          <li>Git / Linux</li>
+        </ul>
+      </div>
+      <div class="skill-cat">
+        <h4>CAD &amp; Design</h4>
+        <ul>
+          <li>SolidWorks (CSWA certified)</li>
+          <li>AutoCAD</li>
+          <li>SolidEdge</li>
+        </ul>
+      </div>
+      <div class="skill-cat">
+        <h4>Certifications</h4>
+        <ul>
+          <li>SolidWorks Associate (CSWA)</li>
+          <li>Electric Vehicles &amp; Mobility</li>
+          <li>Control of Mobile Robots</li>
+          <li>Intro to Machine Learning</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="section-head">
+      <span class="section-tag">§ 05</span>
+      <h2>Education &amp; Achievements</h2>
+    </div>
+    <div class="edu-row">
+      <div class="edu-card">
+        <p class="deg">MSc, Thermal Power and Propulsion</p>
+        <p class="inst">Cranfield University, UK</p>
+        <p class="meta">OCT 2024 — SEP 2025</p>
+        <p>Specialisation in Aerospace Propulsion. Modules in Combustors, Gas Turbine Performance, Turbomachinery, and Liquid Propellant Rocket Systems.</p>
+      </div>
+      <div class="edu-card">
+        <p class="deg">BE, Aeronautical Engineering</p>
+        <p class="inst">SNS College of Technology, India</p>
+        <p class="meta">AUG 2019 — MAY 2023 · CGPA 9.46/10</p>
+        <p>First Class with Distinction, First Rank in Department. Thesis on gas-gas pintle injector design and CFD analysis.</p>
+      </div>
+    </div>
+
+    <ul class="achv-list">
+      <li><span class="mk">01</span>&nbsp; Awarded £15,565 postgraduate scholarship, Centre for Propulsion and Thermal Power Engineering, Cranfield University (2024/25)</li>
+      <li><span class="mk">02</span>&nbsp; "Best Outgoing Student of the Year," Department of Aeronautical Engineering, SNS College of Technology (2023)</li>
+      <li><span class="mk">03</span>&nbsp; First Rank, Department of Aeronautical Engineering, SNS College of Technology (2019–2023)</li>
+      <li><span class="mk">04</span>&nbsp; 1st Prize, Nehrusium 20 technical symposium — paper presentation on Vorticity (2020)</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="sheet">
+  <div class="titleblock">
+    <div class="tb-cell">
+      <div class="tb-label">Name</div>
+      <div class="tb-value">Aakash Jayaraj</div>
+    </div>
+    <div class="tb-cell">
+      <div class="tb-label">Email</div>
+      <div class="tb-value"><a href="mailto:aakashj8111@gmail.com">aakashj8111@gmail.com</a></div>
+    </div>
+    <div class="tb-cell">
+      <div class="tb-label">Location</div>
+      <div class="tb-value">Bedfordshire, UK</div>
+    </div>
+    <div class="tb-cell">
+      <div class="tb-label">Status</div>
+      <div class="tb-value">Open to roles &amp; PhD offers</div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 AAKASH JAYARAJ</span>
+    <span>BUILT WITH HTML / CSS / SVG — NO FRAMEWORK</span>
+  </div>
+</footer>
+
+<script>
+  // Procedurally draw streamlines flowing around an airfoil-like obstacle,
+  // coloured along the same gradient used to draw the ellipse "body".
+  (function(){
+    const svgNS = "http://www.w3.org/2000/svg";
+    const group = document.getElementById('streamlines');
+    const W = 1200, H = 800, cx = 600, cy = 400;
+    const rx = 46, ry = 120; // matches obstacle ellipse (rotated)
+
+    function deflect(x, y){
+      // simple potential-flow-like deflection around the obstacle
+      const dx = x - cx, dy = y - cy;
+      const dist2 = dx*dx*0.55 + dy*dy*1.6 + 400;
+      const push = 9000 / dist2;
+      return { x: x, y: y - (dy >= 0 ? 1 : -1) * push * (dx > -250 && dx < 250 ? 1 : 0.15) };
+    }
+
+    const rows = 22;
+    for (let i = 0; i <= rows; i++){
+      const y0 = (H / rows) * i + 10;
+      let d = `M -20 ${y0.toFixed(1)} `;
+      for (let x = -20; x <= W + 20; x += 24){
+        const p = deflect(x, y0);
+        d += `L ${p.x.toFixed(1)} ${p.y.toFixed(1)} `;
+      }
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('opacity', (0.18 + (i % 5) * 0.05).toFixed(2));
+      path.setAttribute('stroke-dasharray', '6 10');
+      path.style.animation = `flowdash ${18 + (i % 6) * 3}s linear infinite`;
+      group.appendChild(path);
+    }
+
+    const styleEl = document.createElement('style');
+    styleEl.textContent = `@keyframes flowdash { to { stroke-dashoffset: -400; } }`;
+    document.head.appendChild(styleEl);
+  })();
+</script>
+
+</body>
+</html>
