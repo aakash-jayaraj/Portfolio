@@ -428,7 +428,7 @@
 <body>
 
 <div class="callout tl">AAKASH_JAYARAJ.PORTFOLIO</div>
-<div class="callout tr">SHEET&nbsp;01/01<br>REV.&nbsp;2026.07</div>
+<div class="callout tr">SHEET&nbsp;01/01<br>REV.&nbsp;2026.11</div>
 <div class="callout bl">SCALE&nbsp;—&nbsp;NOT&nbsp;TO&nbsp;SCALE</div>
 <div class="callout br">STATUS: OPEN TO OPPORTUNITIES</div>
 
@@ -478,13 +478,13 @@
         </div>
         <div class="about-stat">
           <div class="num">2</div>
-          <div class="label">INDEPENDENT CFD &amp; NAV. SYSTEMS BUILT FROM SCRATCH</div>
+          <div class="label">CFD SOLVER &amp; NAV. SYSTEM BUILT</div>
         </div>
       </div>
       <div class="about-body">
         <p>I'm an aerospace and systems engineer working across <b>CFD simulation</b>, <b>autonomous systems engineering</b>, and <b>numerical solver development</b>. My MSc research at Cranfield University focused on cold-flow CFD analysis of hydrogen injection dynamics in a PCCI free-piston engine, conducted as part of the Horizon Europe MINIMAL Project.</p>
-        <p>Alongside simulation, I've spent time in the autonomous systems world - building SLAM navigation, sensor fusion, and embedded flight software for UAV platforms - and in experimental instrumentation, designing data acquisition systems for propulsion test rigs.</p>
-        <p>I'm currently applying to <b>PhD programmes in aerospace propulsion and CFD</b>, alongside industry roles spanning CFD engineering, autonomous systems, and embedded systems.</p>
+        <p>Alongside simulation, I've spent time in the autonomous systems world - integrating SLAM navigation, sensor fusion, and embedded systems on UAV platforms - and in experimental instrumentation, designing a data acquisition system for a propulsion test rig.</p>
+        <p>I'm looking for roles in <b>CFD, propulsion, test engineering and autonomous systems</b>, where I can combine simulation with hands-on work.</p>
 
         <div class="about-personal">
           <h4 class="pers-head">A little about me</h4>
@@ -500,6 +500,17 @@
       <h2>Experience</h2>
     </div>
     <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-date mono">NOV 2026 — PRESENT</div>
+        <div>
+          <p class="tl-role">Data Editor</p>
+          <p class="tl-org">Times Higher Education, London</p>
+          <ul>
+            <li>Working on the Sustainability Impact Ratings and World University Rankings</li>
+          </ul>
+        </div>
+      </div>
 
       <div class="tl-item">
         <div class="tl-date mono">NOV 2025 — JAN 2026</div>
@@ -519,11 +530,11 @@
           <p class="tl-role">Thesis Research Project</p>
           <p class="tl-org">Cranfield University — Horizon Europe MINIMAL Project</p>
           <ul>
-            <li>Ran parametric CFD simulations of hydrogen injection dynamics in a PCCI opposed free-piston engine using STAR-CCM+</li>
-            <li>Applied a three-stage V&amp;V process - mesh independence, physical plausibility, cross-validation against limiting cases</li>
-            <li>Managed parallel simulation campaigns on Cranfield's HPC cluster with Python-automated post-processing</li>
+            <li>Designed and ran a 60-case unsteady RANS parametric study in STAR-CCM+, varying injection pulse width, H₂ mass flow and compression ratio</li>
+            <li>Verified the model (~4.07M cells) through an 11-case mesh, time-step and solver sensitivity study, with equivalence-ratio statistics stable within ±1.5%</li>
+            <li>Ranked parameter sensitivity (pulse width &gt; H₂ mass flow &gt; compression ratio) and identified an optimal mixing window</li>
           </ul>
-          <span class="tl-note">Cold-flow / pre-combustion analysis · part of the Horizon Europe MINIMAL Project</span>
+          <span class="tl-note">Cold-flow / pre-combustion analysis · industrially sponsored, NDA</span>
         </div>
       </div>
 
@@ -534,7 +545,7 @@
           <p class="tl-org">CranSEDS, Cranfield University</p>
           <ul>
             <li>Designed and assembled a DAQ system for a hybrid rocket engine test rig</li>
-            <li>Integrated and calibrated pressure and temperature sensors with RF data transmission</li>
+            <li>Integrated and calibrated pressure and temperature sensors with RF data transmission, validated through bench testing</li>
             <li>Ran in parallel with MSc thesis research, balancing two active technical workstreams</li>
           </ul>
         </div>
@@ -546,10 +557,10 @@
           <p class="tl-role">Computer Vision &amp; Aerial Robotics Engineer</p>
           <p class="tl-org">Tsalla Aerospace, Bangalore</p>
           <ul>
-            <li>Developed ROS-based SLAM navigation and multi-sensor fusion (camera, IMU, LiDAR) in C++ and Python</li>
+            <li>Integrated and configured ROS-based SLAM navigation and multi-sensor fusion (camera, IMU, LiDAR)</li>
             <li>Configured PX4 and ArduPilot autopilots for navigation and mission planning</li>
-            <li>Built embedded firmware on ESP32/RTOS, integrating sensors over I2C and testing wireless mesh communication</li>
-            <li>Independently built a PyMAVLink GPS-denied navigation solution, demonstrated to investors under deadline pressure</li>
+            <li>Built embedded firmware on ESP32/RTOS, integrating sensors over I2C and testing RF links for sensor and flight-controller data in GPS-denied environments where Wi-Fi and Bluetooth range was insufficient</li>
+            <li>Built a PyMAVLink GPS-denied navigation solution, demonstrated to investors</li>
             <li>Led a two-person ground control station team</li>
           </ul>
           <span class="tl-note">Promoted from Systems Engineer Intern (below)</span>
@@ -580,18 +591,19 @@
 
       <div class="project">
         <div class="project-index">P.01</div>
-        <h3>GPU-Accelerated CFD Solver</h3>
-        <p>A Navier-Stokes solver built from scratch in C++ for macOS - supporting both 2D and 3D finite difference formulations, with a multi-threaded CPU backend and a second, GPU-accelerated backend written directly against Apple's Metal compute API. Wrapped in a Qt-based GUI so the flow field renders and updates in real time as the solver iterates, rather than requiring a separate post-processing step. Built independently, outside any coursework, to understand solver development from first principles — mesh handling, boundary conditions, time-stepping, and memory management all had to be designed and debugged from scratch.</p>
+        <h3>CFD Solver with Experimental GPU Backend</h3>
+        <p>A 2D incompressible Navier-Stokes solver built from scratch in C++ for macOS, using a projection method with finite differences, plus an experimental GPU backend written against Apple's Metal compute API that offloads the pressure Poisson solve to the GPU. Wrapped in a Qt-based GUI so the flow field renders and updates in real time as the solver iterates, rather than requiring a separate post-processing step. Built independently, outside any coursework, to understand solver development from first principles — mesh handling, boundary conditions, time-stepping, and memory management all had to be designed and debugged from scratch.</p>
         <div class="tag-row">
           <span class="tag">C++</span><span class="tag">Metal</span><span class="tag">Qt</span><span class="tag">Navier-Stokes</span><span class="tag">Finite Difference</span>
         </div>
-        <a class="project-link" href="https://github.com/aakashjayaraj/Lid-Driven-Cavity-CFD-Solver-for-Mac" target="_blank" rel="noopener">View on GitHub →</a>
+        <a class="project-link" href="https://github.com/aakashjayaraj/Lid-Driven-Cavity-CFD-Solver-for-Mac/tree/gpu-experimental" target="_blank" rel="noopener">View GPU (Metal) version on GitHub →</a>
+        <a class="project-link" href="https://github.com/aakashjayaraj/Lid-Driven-Cavity-CFD-Solver-for-Mac" target="_blank" rel="noopener">View original CPU version →</a>
       </div>
 
       <div class="project">
         <div class="project-index">P.02</div>
         <h3>PyMAVLink GPS-Denied Navigation</h3>
-        <p>An independently developed navigation solution for UAV operation in GPS-denied environments, built at Tsalla Aerospace using PyMAVLink to communicate directly with the flight controller. Designed to keep a UAV navigating reliably when satellite positioning drops out - a real operational constraint, not a simulated edge case. Built and iterated under genuine deadline pressure, then demonstrated live to investors as part of a broader autonomy showcase, with the working system as the proof point rather than a slide deck.</p>
+        <p>A navigation solution for UAV operation in GPS-denied environments, built at Tsalla Aerospace using PyMAVLink to communicate directly with the flight controller. Designed to keep a UAV navigating when satellite positioning drops out, and validated through SITL/HITL testing before being demonstrated to investors.</p>
         <div class="tag-row">
           <span class="tag">Python</span><span class="tag">PyMAVLink</span><span class="tag">Autonomy</span><span class="tag">GPS-Denied Nav</span>
         </div>
@@ -600,16 +612,16 @@
       <div class="project">
         <div class="project-index">P.03</div>
         <h3>Hydrogen Injection CFD Study</h3>
-        <p>MSc thesis at Cranfield University, conducted as part of the Horizon Europe MINIMAL Project - parametric cold-flow CFD analysis of hydrogen injection dynamics in a PCCI opposed free-piston engine, using STAR-CCM+. Investigated jet interaction, charge stratification, and turbulence-driven mixing across a range of injection timing and equivalence ratio conditions, using reduced-domain (single-cylinder) studies to manage HPC cost without sacrificing physical accuracy. Every result was checked through a structured three-stage verification and validation process - mesh independence, physical plausibility, and cross-validation against limiting cases - before being trusted as a basis for engineering conclusions.</p>
+        <p>MSc thesis at Cranfield University, conducted as part of the Horizon Europe MINIMAL Project - parametric cold-flow CFD analysis of hydrogen stratification in a PCCI opposed free-piston engine, using STAR-CCM+ (unsteady RANS, Realizable k-ε). A 60-case study on a constant-volume domain at TDC varied injection pulse width (5–25 ms), H₂ mass flow (0.3–0.6 g/s) and compression ratio (12–17), mapping charge stratification and jet penetration through equivalence-ratio fields. Before the sweep, an 11-case mesh, time-step and solver sensitivity study verified the ~4.07M-cell setup, with equivalence-ratio statistics stable within ±1.5%. Results ranked pulse width as the dominant factor and pointed to 10–15 ms at 0.6 g/s with CR 14–15 as a favourable window. Industrially sponsored, under NDA.</p>
         <div class="tag-row">
-          <span class="tag">STAR-CCM+</span><span class="tag">HPC</span><span class="tag">V&amp;V</span><span class="tag">RANS</span><span class="tag">Python Automation</span>
+          <span class="tag">STAR-CCM+</span><span class="tag">HPC</span><span class="tag">Verification</span><span class="tag">RANS</span><span class="tag">Parametric Study</span>
         </div>
       </div>
 
       <div class="project">
         <div class="project-index">P.04</div>
         <h3>Gas-Gas Pintle Injector Design</h3>
-        <p>Undergraduate thesis at SNS College of Technology - designed and CFD-analysed six distinct pintle injector geometries in ANSYS Fluent, under real combustion-chamber conditions (gaseous oxygen/methane propellants at 4 MPa, ~3470 K). Ran a systematic parametric study across pintle tip angle, annular gap, and centre gap to understand how each geometric parameter drove turbulence intensity, mixing efficiency, and atomisation performance - the same kind of structured, one-variable-at-a-time investigation that later shaped how I approached my MSc research.</p>
+        <p>Undergraduate thesis at SNS College of Technology - designed and simulated six distinct pintle injector geometries in ANSYS Fluent, under representative combustion-chamber conditions (gaseous oxygen/methane propellants at 4 MPa, ~3470 K). Ran a systematic parametric study across pintle tip angle, annular gap, and centre gap to understand how each geometric parameter drove turbulence intensity and mixing efficiency - the same kind of structured, one-variable-at-a-time investigation that later shaped how I approached my MSc research. Industrially sponsored, under NDA.</p>
         <div class="tag-row">
           <span class="tag">ANSYS Fluent</span><span class="tag">Propulsion</span><span class="tag">Injector Design</span>
         </div>
@@ -618,7 +630,7 @@
       <div class="project">
         <div class="project-index">P.05</div>
         <h3>Rocket Test Rig Data Acquisition System</h3>
-        <p>Designed and assembled a full DAQ system for a hybrid rocket engine test rig at CranSEDS, Cranfield University's student rocketry society. Integrated and calibrated pressure and temperature sensors, with RF data transmission for real-time telemetry during live test firings. This was hands-on, physical engineering - sourcing and wiring instrumentation, validating sensor accuracy against known references, and making sure the system held up under real test conditions, not just on a bench.</p>
+        <p>Designed and assembled a full DAQ system for a hybrid rocket engine test rig at CranSEDS, Cranfield University's student rocketry society. Integrated and calibrated pressure and temperature sensors, with RF data transmission for real-time telemetry, and validated the complete system through bench testing. This was hands-on, physical engineering - wiring instrumentation, calibrating sensors, and checking that data was captured and transmitted reliably.</p>
         <div class="tag-row">
           <span class="tag">Instrumentation</span><span class="tag">DAQ</span><span class="tag">RF Telemetry</span><span class="tag">Sensor Calibration</span>
         </div>
@@ -747,7 +759,7 @@
     </div>
     <div class="tb-cell">
       <div class="tb-label">Status</div>
-      <div class="tb-value">Open to roles &amp; PhD offers</div>
+      <div class="tb-value">Open to opportunities</div>
     </div>
   </div>
   <div class="foot-bottom">
