@@ -46,7 +46,9 @@ nav a.cta:hover{background:var(--ink)}
 h1{font-size:clamp(2.7rem,6vw,4.4rem);font-weight:700;letter-spacing:-.02em;margin-bottom:20px}
 .lead{font:500 clamp(1.25rem,2.2vw,1.55rem)/1.35 'Space Grotesk',sans-serif;max-width:26ch}
 .intro{color:var(--soft);max-width:48ch}
-#flow{width:100%;height:400px;display:block}
+figure{margin:0;min-width:0}
+#flow{width:100%;height:auto;aspect-ratio:1.75;display:block}
+figcaption{color:var(--faint);font-size:16px;margin-top:12px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .btn{display:inline-block;padding:12px 22px;border:1px solid var(--blue);border-radius:4px;text-decoration:none;font-weight:600;background:var(--panel)}
 .btn:hover{border-color:var(--ink)}
@@ -104,7 +106,6 @@ footer .wrap{display:flex;justify-content:space-between;padding-top:24px;padding
   .js nav.open{display:flex}
   nav a.cta{margin:6px 0 0}
   .hero .wrap{grid-template-columns:1fr;gap:20px;min-height:0}
-  #flow{height:230px}
   .project,.job,.split,.edu{grid-template-columns:1fr}
   .edu{gap:36px}
   .skills{grid-template-columns:1fr 1fr;gap:32px}
@@ -133,7 +134,7 @@ footer .wrap{display:flex;justify-content:space-between;padding-top:24px;padding
     <p class="intro">I've simulated hydrogen injection for engines, written a flow solver in C++, and built navigation software for drones flying without GPS. I'm based in Bedfordshire, UK, and open to new opportunities.</p>
     <div class="actions"><a class="btn main" href="#projects">See my projects</a><a class="btn" href="#contact">Get in touch</a></div>
   </div>
-  <canvas id="flow" role="img" aria-label="Air flowing around a wing section, coloured by speed"></canvas>
+  <figure><canvas id="flow" role="img" aria-label="Animated cutaway of a gas turbine engine, with air passing through the compressor, combustor and turbine"></canvas><figcaption>Inside a gas turbine: air is compressed, burned with fuel, then expands through the turbine.</figcaption></figure>
 </div></section>
 
 <section id="projects"><div class="wrap">
@@ -284,59 +285,69 @@ footer .wrap{display:flex;justify-content:space-between;padding-top:24px;padding
   const copy=$('#copy');
   if(navigator.clipboard){copy.hidden=false;copy.onclick=()=>navigator.clipboard.writeText('aakashj8111@gmail.com').then(()=>{copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy address',2000);},()=>{copy.textContent='Copy failed';});}
 
-  // Potential flow around a Joukowski aerofoil, coloured by local speed
-  const cv=$('#flow'), g=cv.getContext('2d');
-  const al=.14, mx=-.1, my=.09, R=Math.hypot(1-mx,my), be=Math.asin(my/R), k=2*R*Math.sin(al+be);
-  const ca=Math.cos(al), sa=Math.sin(al);
-  function vel(x,y){ // complex velocity in the circle plane
-    const a=x-mx,b=y-my,r2=a*a+b*b,ix=a/r2,iy=-b/r2,sx=ix*ix-iy*iy,sy=2*ix*iy;
-    return [ca-R*R*(ca*sx-sa*sy)-k*iy, -sa-R*R*(ca*sy+sa*sx)+k*ix];
+  // Simplified gas turbine cutaway: air is compressed, burned with fuel, then expands through the turbine
+  const cv=$('#flow'), g=cv.getContext('2d'), K=1.32, X0=-9, X1=113;
+  const casing=[[-9,25],[0,21],[8,20],[40,13],[45,13],[50,17],[63,17],[68,14],[84,16],[100,11.5],[113,12.5]];
+  const hub=[[-9,0],[2,0],[4,3.4],[8,6],[40,10],[47,9],[52,6],[62,6],[67,8],[83,7.5],[90,4.5],[97,0],[113,0]];
+  const N=488, table=P=>{ // resample and smooth each profile
+    let v=[...Array(N+1)].map((_,n)=>{const x=X0+(X1-X0)*n/N;let i=1;while(i<P.length-1&&x>P[i][0])i++;const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);});
+    for(let k=0;k<220;k++)v=v.map((c,n)=>n&&n<N?(v[n-1]+2*c+v[n+1])/4:c); return v;
+  };
+  const inner=table(hub), outer=table(casing);
+  function at(P,x){const T=P===hub?inner:outer,q=Math.min(N-1e-6,Math.max(0,(x-X0)/(X1-X0)*N)),n=q|0;return T[n]+(T[n+1]-T[n])*(q-n);}
+  const heat=[[-9,[27,75,145]],[6,[27,75,145]],[42,[14,143,143]],[49,[14,143,143]],[55,[240,130,40]],[64,[228,87,46]],[86,[205,80,60]],[113,[190,120,110]]];
+  function tint(x,a){let i=1;while(i<heat.length-1&&x>heat[i][0])i++;const p=heat[i-1],q=heat[i],t=Math.min(1,Math.max(0,(x-p[0])/(q[0]-p[0])));return 'rgba('+p[1].map((c,j)=>Math.round(c+(q[1][j]-c)*t))+','+a+')';}
+  const pace=x=>x<42?15:x<50?11:x<64?11+(x-50)*.7:x<86?21+(x-64)*.35:29+(x-86)*.7;
+  const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);};
+  const dots=[...Array(170)].map((_,i)=>({x:X0+rnd(i+1)*(X1-X0),f:.06+.88*rnd(i+301),s:i%2?1:-1}));
+  const rotors=[11,16,21,26,31,36].map(x=>[x,2.7,15]).concat([70,75.5,81].map(x=>[x,3,19]));
+  let W,H,S,D;
+  const sx=x=>(x-X0)*S, sy=r=>H/2-r*K*S;
+  function shape(P,a,b,sign,move){for(let i=0;i<=140;i++){const x=a+(b-a)*i/140,X=sx(x),Y=sy(sign*at(P,x));i||!move?g.lineTo(X,Y):g.moveTo(X,Y);}}
+  function radius(d,x){const h=at(hub,x),c=at(casing,x);return d.s*Math.sqrt(h*h+d.f*(c*c-h*h));}
+  function draw(t){
+    g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+    // flames in the upper and lower halves of the combustor
+    [1,-1].forEach(s=>{
+      for(let i=0;i<9;i++){
+        const u=(t*.9+i/9)%1, x=50.5+u*15, r=s*(11.4+1.1*Math.sin(t*7+i*2.4)*u), q=S*K*(1.7+3.2*Math.sin(Math.PI*Math.min(1,u*1.15+.08)));
+        if(q<=0)continue; const X=sx(x),Y=sy(r),c=g.createRadialGradient(X,Y,0,X,Y,q),a=.75*(1-u*.75);
+        c.addColorStop(0,'rgba(255,214,92,'+a+')');c.addColorStop(.45,'rgba(244,132,42,'+a*.7+')');c.addColorStop(1,'rgba(228,87,46,0)');
+        g.fillStyle=c;g.beginPath();g.arc(X,Y,q,0,7);g.fill();
+      }
+      g.strokeStyle='#4A5568';g.lineWidth=1.6;g.beginPath(); // liner and fuel injector
+      [[7.6],[15.2]].forEach(([r])=>{g.moveTo(sx(49.5),sy(s*(r+(11.4-r)*.35)));g.quadraticCurveTo(sx(51),sy(s*r),sx(55),sy(s*r));g.lineTo(sx(64),sy(s*(r+(11.4-r)*.2)));});
+      g.moveTo(sx(48.5),sy(s*at(casing,48.5)));g.lineTo(sx(48.5),sy(s*11.4));g.lineTo(sx(50.6),sy(s*11.4));g.stroke();
+    });
+    // spinning spool
+    const sh=g.createLinearGradient(0,sy(10),0,sy(-10));sh.addColorStop(0,'#10151C');sh.addColorStop(.38,'#4A5568');sh.addColorStop(1,'#10151C');
+    g.fillStyle=sh;g.beginPath();shape(hub,2,97,1,true);for(let i=60;i>=0;i--){const x=2+95*i/60;g.lineTo(sx(x),sy(-at(hub,x)));}g.fill();
+    rotors.forEach(([x,c,n],k)=>{
+      g.save();g.beginPath();[1,-1].forEach(s=>{g.moveTo(sx(x-c),sy(s*at(hub,x-c)));g.lineTo(sx(x+c),sy(s*at(hub,x+c)));g.lineTo(sx(x+c),sy(s*30));g.lineTo(sx(x-c),sy(s*30));g.closePath();});g.clip();
+      const h=at(hub,x),o=at(casing,x)-.7;
+      for(let j=0;j<n;j++){
+        const a=j/n*2*Math.PI+t*1.5+k*.4; if(Math.sin(a)<-.02)continue;
+        const y0=h*Math.cos(a),y1=o*Math.cos(a),w=c/2,l=Math.round(105+75*Math.sin(a));
+        g.fillStyle='rgb('+(l-22)+','+(l-6)+','+(l+14)+')';g.beginPath();g.moveTo(sx(x-w),sy(y0));g.lineTo(sx(x-w*.8),sy(y1));g.lineTo(sx(x+w*.8),sy(y1-.8));g.lineTo(sx(x+w),sy(y0-.8));g.fill();
+      }
+      g.restore();
+    });
+    // gas path, coloured by temperature
+    g.lineCap='round';g.lineWidth=Math.max(1.5,S*.42);
+    dots.forEach(d=>{const x=d.x,b=Math.max(X0,x-pace(x)*.16),e=Math.min(1,(x-X0)/6,(X1-x)/14);if(e<=0)return;g.strokeStyle=tint(x,.9*e);g.beginPath();g.moveTo(sx(b),sy(radius(d,b)));g.lineTo(sx(x),sy(radius(d,x)));g.stroke();});
+    // casing
+    g.fillStyle='#1B4B91';[1,-1].forEach(s=>{g.beginPath();shape(casing,0,100,s,true);for(let i=60;i>=0;i--){const x=100*i/60,e=Math.min(1,x/5,(100-x)/9);g.lineTo(sx(x),sy(s*(at(casing,x)+.5+1.7*Math.sqrt(e))));}g.fill();});
   }
-  function map(x,y){ // to the aerofoil plane, rotated so the stream is horizontal
-    const r2=x*x+y*y,X=x+x/r2,Y=y-y/r2; return [X*ca+Y*sa, Y*ca-X*sa];
-  }
-  function speed(x,y){
-    const [u,v]=vel(x,y),r2=x*x+y*y,p=(x*x-y*y)/(r2*r2),q=-2*x*y/(r2*r2);
-    return Math.hypot(u,v)/Math.max(.05,Math.hypot(1-p,q));
-  }
-  const lines=[];
-  for(let s=-3.3;s<=3.3;s+=.22){
-    let x=-5*ca-s*sa,y=-5*sa+s*ca,t=0,last=null; const L=[];
-    for(let i=0;i<900;i++){
-      const m=map(x,y),q=speed(x,y);
-      if(last)t+=Math.hypot(m[0]-last[0],m[1]-last[1])/Math.max(q,.15);
-      L.push([m[0],m[1],q,t]); last=m;
-      if(m[0]>4.6)break;
-      let [u,v]=vel(x,y),n=Math.hypot(u,v)||1; const h=.02;
-      [u,v]=vel(x+u/n*h/2,y-v/n*h/2); n=Math.hypot(u,v)||1;
-      x+=u/n*h; y-=v/n*h;
-    }
-    lines.push(L);
-  }
-  const foil=[]; for(let i=0;i<=160;i++){const a=i/160*2*Math.PI;foil.push(map(mx+R*Math.cos(a),my+R*Math.sin(a)));}
-  const stops=[[27,75,145],[14,143,143],[228,87,46]];
-  function col(q){const t=Math.min(1.999,Math.max(0,(q-.6)/.45)),i=t|0,f=t-i,a=stops[i],b=stops[i+1];return 'rgb('+a.map((c,j)=>Math.round(c+(b[j]-c)*f))+')';}
-  let W,H,S,base;
-  const px=p=>[W/2+p[0]*S,H/2-p[1]*S];
-  function body(c){c.fillStyle='#10151C';c.beginPath();foil.forEach((p,i)=>i?c.lineTo(...px(p)):c.moveTo(...px(p)));c.fill();}
-  function draw(){
-    const d=Math.min(devicePixelRatio||1,2); W=cv.clientWidth;H=cv.clientHeight; if(!W)return;
-    S=W/6.4; cv.width=W*d;cv.height=H*d;
-    base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;
-    const c=base.getContext('2d');c.scale(d,d);c.lineWidth=1.5;c.lineCap='round';
-    lines.forEach(L=>{for(let i=0;i+4<L.length;i+=4){const a=px(L[i]),b=px(L[i+4]);c.strokeStyle=col(L[i][2]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();}});
-    body(c);
-    g.setTransform(1,0,0,1,0,0);g.drawImage(base,0,0);
-  }
+  let run=false,last=0,clock=0;
+  function size(){D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;S=Math.min(W/(X1-X0),H/(2*K*25.5));cv.width=W*D;cv.height=H*D;draw(clock);}
   function frame(ms){
-    if(run)requestAnimationFrame(frame); if(!base)return;
-    const d=cv.width/W; g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);g.setTransform(d,0,0,d,0,0);
-    lines.forEach((L,n)=>{const T=L[L.length-1][3];for(let j=0;j<2;j++){const t=(ms/1000*.9+n*1.7+j*T/2)%T;let a=0,b=L.length-1;while(b-a>1){const m=(a+b)>>1;L[m][3]<t?a=m:b=m;}const p=px(L[b]);g.fillStyle=col(L[b][2]);g.beginPath();g.arc(p[0],p[1],2.8,0,7);g.fill();}});
-    body(g);
+    if(!run)return; const dt=Math.min(.05,(ms-last)/1000);last=ms;clock+=dt;
+    dots.forEach(d=>{d.x+=pace(d.x)*dt;if(d.x>X1){d.x=X0;d.f=.06+.88*Math.random();}});
+    draw(clock);requestAnimationFrame(frame);
   }
-  let run=false; draw(); new ResizeObserver(draw).observe(cv);
+  size(); new ResizeObserver(size).observe(cv);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
-    new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!run){run=true;requestAnimationFrame(frame);}else if(!v)run=false;}).observe(cv);
+    new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!run){run=true;last=performance.now();requestAnimationFrame(frame);}else if(!v)run=false;}).observe(cv);
 })();
 </script>
 </body>
